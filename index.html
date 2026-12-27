@@ -9,9 +9,10 @@
   <link rel="icon" href="favicon.ico">
   <style>
     html, body { height: 100%; margin: 0; background: #0b111e; color: #e8f5fb; }
-    body { font: 1rem system-ui, sans-serif; }
+    body { font: 1rem system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
     main {
       display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       place-items: center;
       height: 100%;
       height: 100dvh;
@@ -19,12 +20,15 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
         env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
-    #game { position: relative; width: min(100%, 65vh); height: 100%; }
-    @media (orientation: portrait) { #game { width: 100%; } }
-    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 1.5rem; text-align: center; }
+    #game { position: relative; width: min(100%, 71.43vh); width: min(100%, 71.43dvh); height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 1.5rem; text-align: center; background: radial-gradient(ellipse at center, #123346, #0b111e 72%); }
     #loading[hidden], [hidden] { display: none; }
-    #loading img { width: 4rem; height: 4rem; margin-inline: auto; }
+    #loading img { width: 4rem; height: 4rem; margin-inline: auto; filter: drop-shadow(0 6px 12px #42eac92e); }
+    @media (prefers-reduced-motion: no-preference) {
+      #loading img { animation: bounce .85s ease-in infinite alternate; }
+      @keyframes bounce { from { transform: translateY(-12px) rotate(-5deg); } to { transform: translateY(3px) rotate(4deg); } }
+    }
     #loading p { max-width: 22rem; }
     progress { width: min(55vw, 15rem); accent-color: #9ff9d8; margin-inline: auto; }
     button { min-height: 44px; margin-inline: auto; padding: .5rem 1rem; border: 0; border-radius: .4rem; background: #9ff9d8; color: #0b111e; font: inherit; cursor: pointer; }
@@ -61,9 +65,9 @@
     retry.addEventListener('click', () => location.reload());
 
     const config = {
-      dataUrl: build + "e8f5df99b95469858ed491876837a74e.data.unityweb",
-      frameworkUrl: build + "f2c8d3f4947d95b19e7fe6a2a4052c90.framework.js.unityweb",
-      codeUrl: build + "c6ba71550d5c06b9b4b751fc76e83d93.wasm.unityweb",
+      dataUrl: build + "c80fa06b2397f9b124aedb350e2e3217.data.unityweb",
+      frameworkUrl: build + "b5fcc3847049c918a2c164ecae6f6f2e.framework.js.unityweb",
+      codeUrl: build + "fd7261331864e335db6b7825f7d8fb03.wasm.unityweb",
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Último Rebote",
@@ -76,10 +80,13 @@
     };
 
     const script = document.createElement('script');
-    script.src = build + "bdd9b7366cc1a8a2248a33abba1014d3.loader.js";
+    script.src = build + "528f177ed86469973a8b003d1ff07ff6.loader.js";
     script.onerror = showError;
     script.onload = () => {
-      createUnityInstance(canvas, config, progress => { progressBar.value = progress; })
+      createUnityInstance(canvas, config, progress => {
+        progressBar.value = progress;
+        if (progress >= 0.89) document.getElementById('status').textContent = 'Iniciando el juego…';
+      })
         .then(() => { loading.hidden = true; })
         .catch(showError);
     };
