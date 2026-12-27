@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Juega a Último Rebote, un rompeladrillos arcade con sectores y potenciadores.">
+  <meta name="theme-color" content="#0b111e">
+  <title>Último Rebote</title>
+  <link rel="icon" href="favicon.ico">
+  <style>
+    html, body { height: 100%; margin: 0; background: #0b111e; color: #e8f5fb; }
+    body { font: 1rem system-ui, sans-serif; }
+    main {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      height: 100dvh;
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    #game { position: relative; width: min(100%, 65vh); height: 100%; }
+    @media (orientation: portrait) { #game { width: 100%; } }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 1.5rem; text-align: center; }
+    #loading[hidden], [hidden] { display: none; }
+    #loading img { width: 4rem; height: 4rem; margin-inline: auto; }
+    #loading p { max-width: 22rem; }
+    progress { width: min(55vw, 15rem); accent-color: #9ff9d8; margin-inline: auto; }
+    button { min-height: 44px; margin-inline: auto; padding: .5rem 1rem; border: 0; border-radius: .4rem; background: #9ff9d8; color: #0b111e; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="game">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="Último Rebote"></canvas>
+      <div id="loading">
+        <img src="favicon.ico" alt="">
+        <p id="status" role="status">Cargando Último Rebote…</p>
+        <progress id="progress" max="1" value="0" aria-label="Progreso de carga"></progress>
+        <button id="retry" type="button" hidden>Volver a cargar</button>
+        <noscript>Activa JavaScript para jugar.</noscript>
+      </div>
+    </div>
+  </main>
+  <script>
+    const canvas = document.getElementById('unity-canvas');
+    const loading = document.getElementById('loading');
+    const progressBar = document.getElementById('progress');
+    const retry = document.getElementById('retry');
+    const build = 'Build/';
+
+    function showError(reason) {
+      console.error(reason);
+      loading.hidden = false;
+      progressBar.hidden = true;
+      document.getElementById('status').textContent = 'No se pudo cargar el juego. Comprueba que tu navegador admite WebGL 2.';
+      retry.hidden = false;
+    }
+
+    retry.addEventListener('click', () => location.reload());
+
+    const config = {
+      dataUrl: build + "e8f5df99b95469858ed491876837a74e.data.unityweb",
+      frameworkUrl: build + "f2c8d3f4947d95b19e7fe6a2a4052c90.framework.js.unityweb",
+      codeUrl: build + "c6ba71550d5c06b9b4b751fc76e83d93.wasm.unityweb",
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "DefaultCompany",
+      productName: "Último Rebote",
+      productVersion: "1.3",
+      autoSyncPersistentDataPath: true,
+      showBanner(message, type) {
+        if (type === 'error') showError(message);
+        else console.warn(message);
+      }
+    };
+
+    const script = document.createElement('script');
+    script.src = build + "bdd9b7366cc1a8a2248a33abba1014d3.loader.js";
+    script.onerror = showError;
+    script.onload = () => {
+      createUnityInstance(canvas, config, progress => { progressBar.value = progress; })
+        .then(() => { loading.hidden = true; })
+        .catch(showError);
+    };
+    document.body.append(script);
+  </script>
+</body>
+</html>
